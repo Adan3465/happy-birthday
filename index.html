@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Alkasha 🎉</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    canvas { position: fixed; inset: 0; z-index: 0; }
+    .leaves { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .leaf { position: absolute; top: -10vh; font-size: 18px; animation: fall linear infinite; opacity: 0.8; }
+
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+    .card {
+      background: rgba(255,255,255,0.95);
+      padding: 2.6rem 2.2rem;
+      border-radius: 22px;
+      width: 90%;
+      max-width: 460px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+      animation: pop 0.8s ease;
+      position: relative;
+      z-index: 2;
+      color: #333;
+    }
+
+    h1 {
+      margin-bottom: 1.2rem;
+      font-size: 2.8rem;
+      letter-spacing: 3px;
+      animation: shimmer 3s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.4); }
+      100% { filter: brightness(1); }
+    }
+
+    .letter {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px) scale(0.7);
+      font-weight: 900;
+      background: linear-gradient(120deg, #ffd700, #ffb703, #fff1a8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 12px rgba(255,215,0,0.6);
+    }
+
+    .letter.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: all 0.8s cubic-bezier(.17,.89,.32,1.49);
+    }
+
+    p { font-size: 1.05rem; line-height: 1.7; }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-top: 2rem;
+    }
+
+    button {
+      padding: 0.9rem 1.7rem;
+      font-size: 1rem;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+    }
+
+    #yesBtn { background: #ff6f91; color: white; }
+    #noBtn { background: #ddd; color: #333; position: fixed; z-index: 5; }
+
+    .hidden { display: none; }
+
+    @keyframes pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+<div class="leaves" id="leaves"></div>
+
+<div class="card" id="page1">
+  <h1>🎂 Happy Birthday Dear Alkasha 🎂</h1>
+  <p>Wanna see your gift? 🎁</p>
+  <div class="buttons">
+    <button id="yesBtn" onclick="goNext()">Yes 😍</button>
+    <button id="noBtn">No 🙄</button>
+  </div>
+</div>
+
+<div class="card hidden" id="page2">
+  <h1 id="name">
+    <span class="letter">A</span>
+    <span class="letter">L</span>
+    <span class="letter">K</span>
+    <span class="letter">A</span>
+    <span class="letter">S</span>
+    <span class="letter">H</span>
+    <span class="letter">A</span>
+  </h1>
+  <p>
+    Happy birthday Alkasha, I wish you endless happiness and smiles.<br><br>
+    May Allah make your life easy and happy with His kindness and love.<br><br>
+    May Allah give you the power to achieve whatever you wish for, keep you secure and protected from any sort of difficulty or problem.<br><br>
+    Have fun and enjoy your birthday 🎉✨
+  </p>
+
+<script>
+const noBtn = document.getElementById('noBtn');
+function moveNoButton() {
+  const padding = 20;
+  const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+  const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+  noBtn.style.left = Math.random() * maxX + 'px';
+  noBtn.style.top = Math.random() * maxY + 'px';
+}
+moveNoButton();
+noBtn.addEventListener('mouseenter', moveNoButton);
+noBtn.addEventListener('mousedown', moveNoButton);
+
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+let fireworksOn = false;
+let particles = [];
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+function createFireworkAt(fx, fy) {
+  const colors = ['#ff4d6d','#ffd166','#06d6a0','#4d96ff','#c77dff','#ffffff'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  for (let i = 0; i < 80; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 4 + 2;
+    particles.push({ x: fx, y: fy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, radius: 2, alpha: 1, color });
+  }
+}
+
+function updateFireworks() {
+  if (!fireworksOn) return;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.alpha -= 0.012;
+    ctx.fillStyle = `rgba(${hexToRgb(p.color)},${p.alpha})`;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fill();
+    if (p.alpha <= 0) particles.splice(i,1);
+  }
+  if (Math.random() < 0.05) createFireworkAt(Math.random()*canvas.width, Math.random()*canvas.height*0.5);
+  requestAnimationFrame(updateFireworks);
+}
+
+function hexToRgb(hex) {
+  const bigint = parseInt(hex.slice(1),16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `${r},${g},${b}`;
+}
+
+function startLeaves() {
+  const leaves = document.getElementById('leaves');
+  const icons = ['🍃','🍂','🌸','✨'];
+  setInterval(() => {
+    const leaf = document.createElement('div'); leaf.className='leaf'; leaf.textContent=icons[Math.floor(Math.random()*icons.length)];
+    leaf.style.left=Math.random()*100+'vw'; leaf.style.animationDuration=Math.random()*5+5+'s';
+    leaves.appendChild(leaf); setTimeout(()=>leaf.remove(),10000);
+  },400);
+}
+
+function animateName() {
+  const letters=document.querySelectorAll('#name .letter');
+  const rect=document.getElementById('name').getBoundingClientRect();
+  const centerX=rect.left+rect.width/2, centerY=rect.top+rect.height/2;
+  letters.forEach((letter,i)=>{ setTimeout(()=>{ letter.classList.add('show'); createFireworkAt(centerX+(i-3)*25, centerY); }, i*200); });
+}
+
+function createGrandFinale() {
+  const cx=canvas.width/2, cy=canvas.height/3;
+  const colors=['#ffd700','#ffffff','#ffb703','#ff4d6d'];
+  for(let j=0;j<6;j++){
+    setTimeout(()=>{
+      const color=colors[j%colors.length];
+      for(let i=0;i<160;i++){
+        const angle=Math.random()*Math.PI*2, speed=Math.random()*6+3;
+        particles.push({x:cx, y:cy, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, radius:2.5, alpha:1, color});
+      }
+    }, j*180);
+  }
+}
+
+function goNext(){ document.getElementById('page1').classList.add('hidden'); document.getElementById('page2').classList.remove('hidden'); fireworksOn=true; updateFireworks(); startLeaves(); animateName(); setTimeout(createGrandFinale,2600); }
+function goMore(){ document.getElementById('page2').classList.add('hidden'); document.getElementById('page3').classList.remove('hidden'); }
+</script>
+</body>
+</html>
